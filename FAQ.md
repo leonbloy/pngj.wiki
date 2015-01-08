@@ -24,7 +24,7 @@ Short answer: yes<s>, excepted for interlaced.</s>
 
 Long answer: Since version 1.x, all valid PNG images can be read.
 All color modes are fully implemented: true color (RGB), indexed (paletted), grayscale (black/white), with any bit depth (1-2-4-8-16) and with optional alpha channel. Interlaced images can be read (though in that case the row-by-row read is not efficient), but they are writen as non-interlaced. All standard internal filters/compression are implemented. All standard ancillary chunks are understood, and can be read/copied/created.
-The [SampleMirrorImage sample class](https://code.google.com/p/pngj/source/browse/src/test/java/ar/com/hjg/pngj/samples/SampleMirrorImage.java) (an example that reads an arbitrary PNG  images, mirrors each row, and writes it back) has been tested to work with the entire [PNG test-suite](http://www.schaik.com/pngsuite/).
+The [SampleMirrorImage sample class](https://github.com/leonbloy/pngj/blob/master/src/test/java/ar/com/hjg/pngj/samples/SampleMirrorImage.java) (an example that reads an arbitrary PNG  images, mirrors each row, and writes it back) has been tested to work with the entire [PNG test-suite](http://www.schaik.com/pngsuite/).
 
 ## Why would I prefer this to other image libraries?
 
@@ -40,7 +40,7 @@ On the other hand, PNGJ is relatively low-level, and is tightly coupled with the
 
   - It gives the programmer much flexibility and it does not make guesses. For example, it can store samples  in arrays of integers or in bytes, but the decision is made by the client code (the programmer), not by the library.
 
-  - The library is small and self contained: it has **no dependencies** on third party libraries - nor even the `java.awt.*` package. **It works in [GAE](https://developers.google.com/appengine/) and Android**.
+  - The library is small and self contained: it has **no dependencies** on third party libraries - nor even the `java.awt.*` package. **It works in Android and [GAE](https://developers.google.com/appengine/).
 
   - It handles standard PNG **metadata** (chunks), and allows to register additional custom chunks.
 
@@ -54,9 +54,9 @@ The Javadocs are inside the archive (tgz or zip).
 
 ## How do I read/write the pixels values?
 
-Each `PngReader`'s `readRow()` call returns a `IImageLine`, which represents a PNG image row; the concrete implementation is extensible. But the default included implementation (`PngReader` or `PngReaderInt`) returns a [ImageLineInt](https://code.google.com/p/pngj/source/browse/src/main/java/ar/com/hjg/pngj/ImageLineInt.java). This class wraps an scaline (`getScanline()`) which is an `int[array. Each *element of this array correspond to a image sample* ; so, the array length is (at least) `columns x channels`.
+Each `PngReader`'s `readRow()` call returns a `IImageLine`, which represents a PNG image row; the concrete implementation is extensible. But the default included implementation (`PngReader` or `PngReaderInt`) returns a [ImageLineInt](https://github.com/leonbloy/pngj/blob/master/src/main/java/ar/com/hjg/pngj/ImageLineInt.java). This class wraps an scaline (`getScanline()`) which is an `int[array. Each *element of this array correspond to a image sample* ; so, the array length is (at least) `columns x channels`.
 
-An alternative format is [https://code.google.com/p/pngj/source/browse/src/main/java/ar/com/hjg/pngj/ImageLineByte.java ImageLineByte](]`), which is identical except that it stores each sample in a byte (advantage: less memory usage, optimal speed for 8bits images; disadvantages: loses resolution if image is 16bits-per-channel, and it's more cumbersome to do arithmetic -bytes in Java are signed).
+An alternative format is [https://github.com/leonbloy/pngj/blob/master/src/main/java/ar/com/hjg/pngj/ImageLineByte.java ImageLineByte](]`), which is identical except that it stores each sample in a byte (advantage: less memory usage, optimal speed for 8bits images; disadvantages: loses resolution if image is 16bits-per-channel, and it's more cumbersome to do arithmetic -bytes in Java are signed).
 
 The layout of sample values inside the scanline is as follows:
 
@@ -67,25 +67,25 @@ For indexed images, each sample value correspond to the palette index `I I ...`.
 
 The API provides full low level access to the PNG "[chunks](http://www.w3.org/TR/PNG/#4Concepts.FormatChunks)", which provides some image metadata handling. 
 
-As version 0.71 (March 2012), full support is provided for ALL the standard chunks **PLTE** (Palette), **pHYS** (physical resolution),  **tRNS** (transparency),  **gAMA** (Gamma), **cHRM** (chroma), **iCCP** (ICC Profile), **sBIT** (significant bits), **sRGB** (standard RGB colour space), **tEXt** (arbitrary text, in `key=value` form, Latin1 encoding), **zTXt** (idem, with compressed text), **iTXt** (idem, with localized tagname and text in UTF-8), **bKGD** (background color), **tIME** (creation time), **hIST ** (histogram), **sPLT** (suggested palette). Extensions added in 0.91: **oFFs** (offset) and **sTER** (stereoscopic). It's also possible to register additional chunk types from client code, by extending the `ChunkFactory`, see an example in [CustomChunkTest](https://code.google.com/p/pngj/source/browse/src/test/java/ar/com/hjg/pngj/test/CustomChunkTest.java)
+As version 0.71 (March 2012), full support is provided for ALL the standard chunks **PLTE** (Palette), **pHYS** (physical resolution),  **tRNS** (transparency),  **gAMA** (Gamma), **cHRM** (chroma), **iCCP** (ICC Profile), **sBIT** (significant bits), **sRGB** (standard RGB colour space), **tEXt** (arbitrary text, in `key=value` form, Latin1 encoding), **zTXt** (idem, with compressed text), **iTXt** (idem, with localized tagname and text in UTF-8), **bKGD** (background color), **tIME** (creation time), **hIST ** (histogram), **sPLT** (suggested palette). Extensions added in 0.91: **oFFs** (offset) and **sTER** (stereoscopic). It's also possible to register additional chunk types from client code, by extending the `ChunkFactory`, see an example in [CustomChunkTest](https://github.com/leonbloy/pngj/blob/master/src/test/java/ar/com/hjg/pngj/test/CustomChunkTest.java)
 
 The API also provides some methods to do a general transfer from the chunks of a source image to a new target, with various levels of detail. 
 Relevant methods to look at: `PngReader.setChunkLoadBehaviour()` and `PngWriter.copyChunksFrom()`. See also samples, eg
-[CopyChunksTest](https://code.google.com/p/pngj/source/browse/src/test/java/ar/com/hjg/pngj/CopyChunksTest.java).
+[CopyChunksTest](https://github.com/leonbloy/pngj/blob/master/src/test/java/ar/com/hjg/pngj/CopyChunksTest.java).
 
-Another examples: [SampleRemoveGama](https://code.google.com/p/pngj/source/browse/src/test/java/ar/com/hjg/pngj/samples/SampleRemoveGama.java) shows how to get the GAMA chunk and remove it. [SampleCreateOrangeGradient](https://code.google.com/p/pngj/source/browse/src/test/java/ar/com/hjg/pngj/samples/SampleCreateOrangeGradient.java) adds several chunks to a new image: physical resolution, textual information, creation time.
+Another examples: [SampleRemoveGama](https://github.com/leonbloy/pngj/blob/master/src/test/java/ar/com/hjg/pngj/samples/SampleRemoveGama.java) shows how to get the GAMA chunk and remove it. [SampleCreateOrangeGradient](https://github.com/leonbloy/pngj/blob/master/src/test/java/ar/com/hjg/pngj/samples/SampleCreateOrangeGradient.java) adds several chunks to a new image: physical resolution, textual information, creation time.
 
 Notice that the "Colour space information" chunks (cHRM,iCCP,sBIT, etc) can be read and writen but no translation is done at the pixel level when reading or writing an image line: the row of pixels that sees this library (eg `ImageLineInt`) always correspond to the raw values stored in the image data. If you want, for example, to read the pixel values after some colour correction is applied according to those chunks, you must do it yourself.
 
 ## What are the Java requirements?
 
-Java 5.0 is required. No extra dependencies are needed.
+Java 6.0 is required. No addicional dependencies are needed.
 
 ## Can it be deployed in GAE (Google App Engine) sandbox?
 
-Yes. The classes used in pnjg.jar are in GAE's white list. The only 
+Yes. The classes used in `pnjg.jar` are in GAE's white list. The only 
 exception is, naturally, that you cannot write to a file, so `new PngWriter(File imagefile)` will fail, you must use `new PngWriter(OutputStream stream)`
 
 ## Only Java is supported?
 
-This is a Java library. I've done a .NET port, in C#, available as other project: [PNGCS](http://code.google.com/p/pngcs), it covers the same functionality, though it's a bit less efficient (mainly because common Java JRE include native Zlib routines).
+This is a Java library. I've done a .NET port, in C#, available as other project: [PNGCS](https://github.com/leonbloy/pngcs), it covers the same functionality, though it's a bit less efficient (mainly because common Java JRE include native Zlib routines).
