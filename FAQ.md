@@ -56,7 +56,7 @@ The Javadocs are inside the archive (tgz or zip).
 
 Each `PngReader`'s `readRow()` call returns a `IImageLine`, which represents a PNG image row; the concrete implementation is extensible. But the default included implementation (`PngReader` or `PngReaderInt`) returns a [ImageLineInt](https://github.com/leonbloy/pngj/blob/master/src/main/java/ar/com/hjg/pngj/ImageLineInt.java). This class wraps an scaline (`getScanline()`) which is an `int[array. Each *element of this array correspond to a image sample* ; so, the array length is (at least) `columns x channels`.
 
-An alternative format is [https://github.com/leonbloy/pngj/blob/master/src/main/java/ar/com/hjg/pngj/ImageLineByte.java ImageLineByte](]`), which is identical except that it stores each sample in a byte (advantage: less memory usage, optimal speed for 8bits images; disadvantages: loses resolution if image is 16bits-per-channel, and it's more cumbersome to do arithmetic -bytes in Java are signed).
+An alternative format is [ImageLineByte](https://github.com/leonbloy/pngj/blob/master/src/main/java/ar/com/hjg/pngj/ImageLineByte.java), which is identical except that it stores each sample in a byte (advantage: less memory usage, optimal speed for 8bits images; disadvantages: loses resolution if image is 16bits-per-channel, and it's more cumbersome to do arithmetic -bytes in Java are signed).
 
 The layout of sample values inside the scanline is as follows:
 
