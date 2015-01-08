@@ -77,4 +77,4 @@ This example also shows some metadata handling.
 See more [[Snippets]], also in the
 samples included in the [test package](https://github.com/leonbloy/pngj/tree/master/src/test/java/ar/com/hjg/pngj/samples), classes starting with `Sample**`, and also the unit tests.
 
-Any questions? Read the Javadocs or the (FAQ)[FAQ]
+Any questions? Read the [Javadocs](http://hjg.com.ar/pngj/apidocs/) or the (FAQ)[https://github.com/leonbloy/pngj/wiki/FAQ]
