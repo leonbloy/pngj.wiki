@@ -34,8 +34,8 @@ void static mirrorLine(ImageLineInt line, ImageInfo iminfo) {
 		for (int i = 0; i < channels; i++) {
 			int s1 = c1 * channels + i; // sample left
 			int s2 = c2 * channels + i; // sample right
-			int aux = imlinei[s1](]);
-			imlinei[= imlinei[s2](s1]);
+			int aux = imlinei[s1];
+ 		        imlinei[s1] = imlinei[s2];
 		}
 
         }
@@ -92,12 +92,12 @@ PNGJ is, by design, decoupled from `java.awt.*`. If you want to write or read fr
 		for (int row = 0; row < imi.rows; row++) {
 			int elem=samplemodel.getOffset(0,row);
 			for (int col = 0,j=0; col < imi.cols; col++) {
-				int sample = dbbuf[elem++](]);
-				line.scanline[=  (sample & 0xFF0000)>>16; // R
-				line.scanline[j++](j++]) =  (sample & 0xFF00)>>8; // G
-				line.scanline[=  (sample & 0xFF); // B
-				line.scanline[j++](j++]) =  (((sample & 0xFF000000)>>24)&0xFF); // A
-			}
+                                int sample = dbbuf[elem++];
+                                line.scanline[j++] =  (sample & 0xFF0000)>>16; // R
+                                line.scanline[j++] =  (sample & 0xFF00)>>8; // G
+                                line.scanline[j++] =  (sample & 0xFF); // B
+                                line.scanline[j++] =  (((sample & 0xFF000000)>>24)&0xFF); // A
+                        }			}
 			pngw.writeRow(line, row);
 		}
 		pngw.end();
@@ -116,10 +116,10 @@ To write a `TYPE_4BYTE_ABGR` image (again, to PNGA8 ), you'd change the data buf
 		for (int row = 0; row < imi.rows; row++) {
 			int elem=samplemodel.getOffset(0,row);
 			for (int col = 0,j=0; col < imi.cols; col++,elem+=7) {
-				line.scanline[j++](]) =  dbbuf[// R
-				line.scanline[j++](elem--];) =  dbbuf[// G
-				line.scanline[j++](elem--];) =  dbbuf[// B
-				line.scanline[j++](elem--];) =  dbbuf[//A
+                                line.scanline[j++] =  dbbuf[elem--]; // R
+                                line.scanline[j++] =  dbbuf[elem--]; // G
+                                line.scanline[j++] =  dbbuf[elem--]; // B
+                                line.scanline[j++] =  dbbuf[elem]; //A
 			}
 			pngw.writeRow(line, row);
 		}
