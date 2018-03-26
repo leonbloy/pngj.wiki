@@ -79,7 +79,7 @@ Notice that the "Colour space information" chunks (cHRM,iCCP,sBIT, etc) can be r
 
 ## What are the Java requirements?
 
-Java 6.0 is required. No addicional dependencies are needed.
+Java 6.0 is required. No additional dependencies are needed.
 
 ## Can it be deployed in GAE (Google App Engine) sandbox?
 
