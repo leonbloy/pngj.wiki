@@ -22,8 +22,7 @@ It has been tested (read and write) against the [full standard PNG test suite](h
 
 A quick example of use: the sample code below reads a PNG image file (true colour RGB/RGBA, 8 or 16 bpp), decreases the red channel value by 50% and writes it into another PNG file.
 
-```
-
+```java
 	public static void convert(String origFilename, String destFilename) {
 		PngReader pngr = new PngReader(new File(origFilename));
 		System.out.println(pngr.toString());
@@ -51,7 +50,7 @@ A quick example of use: the sample code below reads a PNG image file (true colou
 The following sample code generates an RGB8 (orange-ish gradient) image to an !OutputStream. Because only an image line is allocated, this would allow the creation of very large images with low memory usage.
 This example also shows some metadata handling.
 
-```
+```java
 		ImageInfo imi = new ImageInfo(cols, rows, 8, false); // 8 bits per channel, no alpha
 		// open image for writing to a output stream
 		PngWriter png = new PngWriter(outputStream, imi);
