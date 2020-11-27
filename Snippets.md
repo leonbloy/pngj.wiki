@@ -182,12 +182,8 @@ public class SampleTileImage {
 ```
 ## Extract frames from APNG animated image
 
-----
-_TODO This must me updated to version 2.0, this shoud be doable much more cleanly and efficiently now._
 
-----
-
-PNGJ does not support APNG, actually it dislikes it: by default it does not even load APGN chunks. Anyway, here is a dirty snippet that extract the frames from a APGN - this is not very elegant, nor totally robust (it does not work with partial frames, does not understand overlays, etc) but for simple images it works.
+PNGJ has basic support for APNG reading
 
 ```
 public class ApngSplit {
@@ -196,70 +192,47 @@ public class ApngSplit {
 
 	/** reads a APNG file and tries to split it into its frames */
 	public static void process(File orig) throws Exception {
-		PngReader pngr = FileHelper.createPngReader(orig);
-		File dest = new File(orig.getParent(), PREFIX + "0_" + orig.getName());
-		PngWriter pngw = FileHelper.createPngWriter(dest, pngr.imgInfo, true);
-		System.out.println("writing default frame " + pngw.getFilename());
-		pngr.setChunkLoadBehaviour(ChunkLoadBehaviour.LOAD_CHUNK_ALWAYS);
-		pngr.setMaxBytesMetadata(Integer.MAX_VALUE);
-		pngr.setSkipChunkIds(new String[](]) {}); // we don't want to skip APNG chunks here
-		int copyPolicy = ChunkCopyBehaviour.COPY_PALETTE | ChunkCopyBehaviour.COPY_ALL_SAFE;
-		pngw.copyChunksFirst(pngr, copyPolicy);
-		for (int row = 0; row < pngr.imgInfo.rows; row++) 
-			pngw.writeRow(pngr.readRow(row), row);
-		pngr.end();
-		pngw.copyChunksLast(pngr, copyPolicy);
-		pngw.end();
-		processExtra(orig, pngr.getChunksList());
-	}
-
-	/** writes each APNG extra frame in a single PNG file */
-	private static void processExtra(File orig, ChunksList chunks) throws Exception {
-		int numframe = 0;
-		FileOutputStream os = null;
-		boolean afterIdat = false;
-		for (PngChunk chunkApng : chunks.getChunks()) {
-			if (chunkApng.id.equals("IDAT"))
-				afterIdat = true;
-			if (chunkApng.id.equals("fcTL") && afterIdat) {
-				numframe++;
-				if (os != null)
-					endPng(chunks, os);
-				File dest = new File(orig.getParent(), PREFIX + numframe + "_" + orig.getName());
-				System.out.println("writing frame " + numframe + " : " + dest);
-				os = new FileOutputStream(dest);
-				beginPng(chunks, os);
+		PngReaderApng pngr = new PngReaderApng(orig);
+		int numFrames = pngr.getApngNumFrames();
+		PngWriter[] dests = new PngWriter[numFrames];
+		ChunkPredicate copyPolicy = new ChunkPredicate(){
+			public boolean match(PngChunk chunk) {
+				if (chunk.safe) return true;
+				switch(chunk.id) {
+				case ChunkHelper.PLTE:
+				case ChunkHelper.tRNS:
+				case ChunkHelper.bKGD:
+				case ChunkHelper.gAMA:
+				case ChunkHelper.iCCP:
+				case ChunkHelper.cHRM:
+				case ChunkHelper.sBIT:
+				case ChunkHelper.sPLT:
+				case ChunkHelper.sRGB:
+				return true;
+				default:
+				return false;
+				}
 			}
-			if (chunkApng.id.equals("fdAT")) {
-				ChunkRaw crawf = chunkApng.createRawChunk();
-				int seq = PngHelperInternal.readInt4fromBytes(crawf.data, 0);
-				ChunkRaw crawi = new ChunkRaw(crawf.len - 4, ChunkHelper.b_IDAT, true);
-				System.arraycopy(crawf.data, 4, crawi.data, 0, crawi.data.length);
-				crawi.writeChunk(os);
+		};
+		for (int i = pngr.hasExtraStillImage() ? -1 : 0 ; i < numFrames; i++) {
+			pngr.advanceToFrame(i);
+			File dest = new File(orig.getParent(), PREFIX + i + "_" + orig.getName());
+			PngWriter pngw = new PngWriter(dest, pngr.imgInfo, true);
+			System.out.println("writing frame " + i);
+			pngw.copyChunksFrom(pngr.getChunksList(), copyPolicy);
+			for (int row = 0; row < pngr.imgInfo.rows; row++) {
+				pngw.writeRow(pngr.readRow(), row);
 			}
+			dests[i] = pngw;
 		}
-		if (os != null)
-			endPng(chunks, os);
+		pngr.end();
+		for(int i = 0; i < numFrames; i++) {
+			dests[i].end();
+		}
 	}
 
-	private static void endPng(ChunksList chunks, FileOutputStream fos) throws Exception {
-		chunks.getById1(PngChunkIEND.ID).createRawChunk().writeChunk(fos);
-		fos.close();
-	}
-
-	private static void beginPng(ChunksList chunks, FileOutputStream fos) throws Exception {
-		fos.write(new byte[{ -119, 80, 78, 71, 13, 10, 26, 10 }); // signature
-		chunks.getById1(PngChunkIHDR.ID).createRawChunk().writeChunk(fos);
-		// try to write palette, if present - we could add other chunks
-		PngChunk plte = chunks.getById1(PngChunkPLTE.ID);
-		if (plte != null)
-			plte.createRawChunk().writeChunk(fos);
-	}
-
-	public static void main(String[](]) args) throws Exception {
+	public static void main(String[] args) throws Exception {
 		process(new File("C:/temp/029.png"));
 	}
-
 }
-
 ```
