@@ -12,7 +12,7 @@ Since 2.1.0 the test source (not included in the main jar) has a package
 
 This is basically the code for `SampleMirrorImage` class in the samples. Notice that this works for every image model - that's because even for the "packed" formats (low bitdepth: one byte packs several samples of 1-2-4 bits) we always have (if we use the standard `ImageLineInt` storage) one sample per array element.
 
-```
+```java
 
 void static mirrorPng(String orig,String dest) {
  PngReader pngr = new PngReader(orig);
