@@ -51,7 +51,7 @@ Two notes about memory use:
 
 This loads all chunks, skipping pixels data, and process the textual chunks. Bear in mind that there are [three types of text chunks](http://www.libpng.org/pub/png/spec/1.2/PNG-Chunks.html#C.Anc-text), and `iTxt` includes some extra info. Also, remember that textual chunks with repeated keys are allowed.
 
-```
+```java
   PngReader pngr = new PngReader(file);
   pngr.readSkippingAllRows(); // reads only metadata
   for (PngChunk c : pngr.getChunksList().getChunks()) {
@@ -72,7 +72,7 @@ This loads all chunks, skipping pixels data, and process the textual chunks. Bea
 
 PNGJ is, by design, decoupled from `java.awt.*`. If you want to write or read from a `BufferedImage`, you must adapt the format. For example, the following code writes a `BufferedImage` of type `TYPE_INT_ARGB` to a RGBA8 PNG image:
 
-```
+```java
 	/**
 	 - 
 	 - @param bi BufferedImage of TYPE_INT_ARGB or TYPE_INT_RGB
@@ -106,7 +106,7 @@ PNGJ is, by design, decoupled from `java.awt.*`. If you want to write or read fr
 
 To write a `TYPE_4BYTE_ABGR` image (again, to PNGA8 ), you'd change the data buffer access, eg:
 
-```
+```java
                 ...
 		DataBufferByte db =((DataBufferByte) bi.getRaster().getDataBuffer());
 		if(db.getNumBanks()!=1) throw new PngjException("This method expects one bank");
@@ -128,7 +128,7 @@ To write a `TYPE_4BYTE_ABGR` image (again, to PNGA8 ), you'd change the data buf
 
 ## Image tiling (identical sizes and color models)
 
-```
+```java
 /**
  - Takes several tiles and join them in a single image
  - 
@@ -185,7 +185,7 @@ public class SampleTileImage {
 
 PNGJ has basic support for APNG reading
 
-```
+```java
 public class ApngSplit {
 
 	private static final String PREFIX = "apngf";
