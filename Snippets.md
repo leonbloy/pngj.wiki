@@ -104,6 +104,42 @@ PNGJ is, by design, decoupled from `java.awt.*`. If you want to write or read fr
 	}
 ```
 
+
+for version 2.x version the "BufferedImage to a png file" will be this :
+```
+  /** writes a BufferedImage of type TYPE_INT_ARGB to PNG using PNGJ */
+  public static void writePNGJARGB(BufferedImage bi, /*OutputStream os, */File file) { // OutputStream or File
+        if(bi.getType() != BufferedImage.TYPE_INT_ARGB) throw new PngjException("This method expects  BufferedImage.TYPE_INT_ARGB" );
+        ImageInfo imi = new ImageInfo(bi.getWidth(), bi.getHeight(), 8, true);
+        PngWriter pngw = new PngWriter(file, imi, false);
+         // PngWriter pngw = new PngWriter(file,imginfo,overwrite); //params
+         pngw.setCompLevel(7); // tuning compression, not critical usually
+         pngw.setFilterType(FilterType.FILTER_PAETH); // tuning, see what you prefer here
+                System.out.println("..... PNGj metadata = "+pngw.getMetadata() );
+        DataBufferInt db =((DataBufferInt) bi.getRaster().getDataBuffer());
+        if(db.getNumBanks()!=1) {
+                    throw new PngjException("This method expects one bank");
+                }
+        SinglePixelPackedSampleModel samplemodel =  (SinglePixelPackedSampleModel) bi.getSampleModel();
+        ImageLineInt line = new ImageLineInt(imi);
+        int[] dbbuf = db.getData();
+        for (int row = 0; row < imi.rows; row++) {
+            int elem=samplemodel.getOffset(0,row);
+            for (int col = 0,j=0; col < imi.cols; col++) {
+                                int sample = dbbuf[elem++];
+                                line.getScanline()[j++] =  (sample & 0xFF0000)>>16; // R
+                                line.getScanline()[j++] =  (sample & 0xFF00)>>8; // G
+                                line.getScanline()[j++] =  (sample & 0xFF); // B
+                                line.getScanline()[j++] =  (((sample & 0xFF000000)>>24)&0xFF); // A
+                        }
+                      //pngw.writeRow(line, /*imi.rows*/); // rows not needed anymore (?)
+                        pngw.writeRow(line);  
+                }
+                pngw.end();
+    }
+```
+
+
 To write a `TYPE_4BYTE_ABGR` image (again, to PNGA8 ), you'd change the data buffer access, eg:
 
 ```java
